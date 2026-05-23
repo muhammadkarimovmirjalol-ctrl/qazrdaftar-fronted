@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qarzdorlar Ro'yxati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:#0f0e1a;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:40px 20px;}
+.wrap{width:100%;max-width:640px;}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+.hdr-icon{width:48px;height:48px;background:#26215C;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.hdr-icon i{color:#EEEDFE;font-size:22px;}
+.hdr-title{font-size:22px;font-weight:700;color:#f0eeff;}
+.hdr-sub{font-size:12px;color:#888;margin-top:2px;}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat{background:#1a1830;border:0.5px solid #2e2b4a;border-radius:12px;padding:14px 16px;}
+.stat-label{font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;}
+.stat-value{font-size:18px;font-weight:700;font-family:'DM Mono',monospace;color:#c4bcf5;}
+.stat-value.danger{color:#f09595;}
+
+/* Form */
+.form-card{background:#1a1830;border:0.5px solid #2e2b4a;border-radius:14px;padding:20px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;}
+.field label{display:block;font-size:11px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;}
+.field input{width:100%;padding:11px 14px;background:#111020;border:0.5px solid #2e2b4a;border-radius:8px;color:#f0eeff;font-family:'Syne',sans-serif;font-size:14px;outline:none;transition:border-color .15s;}
+.field input::placeholder{color:#444;}
+.field input:focus{border-color:#534AB7;box-shadow:0 0 0 3px rgba(83,74,183,.15);}
+.field input.err{border-color:#f09595;}
+.add-btn{background:#534AB7;color:#fff;border:none;padding:11px 20px;border-radius:8px;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;height:40px;transition:opacity .15s,transform .1s;}
+.add-btn:hover{opacity:.88;}
+.add-btn:active{transform:scale(.97);}
+
+/* Table */
+.table-card{background:#1a1830;border:0.5px solid #2e2b4a;border-radius:14px;overflow:hidden;}
+.t-head{display:grid;grid-template-columns:36px 1fr 1fr 1fr 44px;padding:10px 16px;border-bottom:0.5px solid #2e2b4a;background:#141226;}
+.t-th{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.07em;}
+.t-body{max-height:360px;overflow-y:auto;}
+.t-body::-webkit-scrollbar{width:4px;}
+.t-body::-webkit-scrollbar-track{background:#1a1830;}
+.t-body::-webkit-scrollbar-thumb{background:#2e2b4a;border-radius:2px;}
+.t-row{display:grid;grid-template-columns:36px 1fr 1fr 1fr 44px;padding:12px 16px;border-bottom:0.5px solid #211f38;align-items:center;transition:background .12s,opacity .2s,transform .2s;}
+.t-row:last-child{border-bottom:none;}
+.t-row:hover{background:#1f1d35;}
+.t-num{font-size:12px;color:#444;font-family:'DM Mono',monospace;}
+.t-name-cell{display:flex;align-items:center;gap:10px;}
+.avatar{width:30px;height:30px;border-radius:50%;background:#2e2b4a;color:#AFA9EC;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.t-name{font-size:14px;font-weight:500;color:#e8e4ff;}
+.t-amount{font-size:13px;font-weight:600;color:#f09595;font-family:'DM Mono',monospace;}
+.t-date{font-size:12px;color:#555;}
+.del-btn{background:none;border:0.5px solid #2e2b4a;border-radius:6px;color:#555;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all .15s;}
+.del-btn:hover{border-color:#f09595;color:#f09595;background:#1f0e0e;}
+.empty{padding:40px;text-align:center;color:#444;font-size:14px;}
+.empty i{font-size:30px;display:block;margin-bottom:8px;opacity:.3;}
+
+@keyframes rowIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.row-enter{animation:rowIn .22s ease;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="hdr-icon"><i class="fa-solid fa-wallet"></i></div>
+    <div>
+      <div class="hdr-title">Qarzdorlar Ro'yxati</div>
+      <div class="hdr-sub">Qarzlarni kuzatib boring</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Jami qarzlar</div><div class="stat-value" id="s-count">0</div></div>
+    <div class="stat"><div class="stat-label">Jami summa</div><div class="stat-value danger" id="s-total">0</div></div>
+    <div class="stat"><div class="stat-label">O'rtacha</div><div class="stat-value" id="s-avg">0</div></div>
+  </div>
+
+  <div class="form-card">
+    <div class="field">
+      <label>Ism</label>
+      <input type="text" id="inp-name" placeholder="Sardor Karimov">
+    </div>
+    <div class="field">
+      <label>Summa (so'm)</label>
+      <input type="number" id="inp-sum" placeholder="500000">
+    </div>
+    <button class="add-btn" onclick="addDebt()">
+      <i class="fa-solid fa-plus"></i> Qo'shish
+    </button>
+  </div>
+
+  <div class="table-card">
+    <div class="t-head">
+      <div class="t-th">#</div>
+      <div class="t-th">Ism</div>
+      <div class="t-th">Summa</div>
+      <div class="t-th">Sana</div>
+      <div class="t-th"></div>
+    </div>
+    <div class="t-body" id="tbody"></div>
+  </div>
+
+</div>
+<script>
+let debts=[{id:1,name:'Asilbek Olimov',amount:450000,date:'21.05.2025'}];
+let nid=2;
+function fmt(n){return Math.round(n).toLocaleString('ru-RU').replace(/\s/g,' ');}
+function ini(n){return n.trim().split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function today(){const d=new Date();return`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;}
+function render(){
+  const b=document.getElementById('tbody');
+  if(!debts.length){b.innerHTML='<div class="empty"><i class="fa-solid fa-face-meh"></i>Hali qarzlar yo\'q</div>';
+    document.getElementById('s-count').textContent='0';
+    document.getElementById('s-total').textContent='0';
+    document.getElementById('s-avg').textContent='0';return;}
+  const tot=debts.reduce((s,d)=>s+d.amount,0);
+  document.getElementById('s-count').textContent=debts.length;
+  document.getElementById('s-total').textContent=fmt(tot)+' so\'m';
+  document.getElementById('s-avg').textContent=fmt(tot/debts.length)+' so\'m';
+  b.innerHTML=debts.map((d,i)=>`
+    <div class="t-row row-enter" id="row-${d.id}">
+      <div class="t-num">${i+1}</div>
+      <div class="t-name-cell"><div class="avatar">${ini(d.name)}</div><span class="t-name">${d.name}</span></div>
+      <div class="t-amount">${fmt(d.amount)} so'm</div>
+      <div class="t-date">${d.date}</div>
+      <button class="del-btn" onclick="del(${d.id})" title="O'chirish"><i class="fa-solid fa-trash"></i></button>
+    </div>`).join('');
+}
+function addDebt(){
+  const n=document.getElementById('inp-name'),s=document.getElementById('inp-sum');
+  const name=n.value.trim(),amt=parseFloat(s.value);
+  if(!name||isNaN(amt)||amt<=0){n.classList.add('err');s.classList.add('err');setTimeout(()=>{n.classList.remove('err');s.classList.remove('err');},1200);return;}
+  debts.unshift({id:nid++,name,amount:amt,date:today()});
+  n.value='';s.value='';render();
+}
+function del(id){
+  const r=document.getElementById('row-'+id);
+  if(r){r.style.opacity='0';r.style.transform='translateX(30px)';}
+  setTimeout(()=>{debts=debts.filter(d=>d.id!==id);render();},200);
+}
+document.getElementById('inp-name').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('inp-sum').focus();});
+document.getElementById('inp-sum').addEventListener('keydown',e=>{if(e.key==='Enter')addDebt();});
+render();
+</script>
+</body>
+</html>
